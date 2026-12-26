@@ -1,7 +1,0 @@
-[
-  {
-    "url": "https://api.worldbank.org/v2/country?format=json&per_page=100",
-    "row_path": "/1",
-    "required_fields": ["/id", "/name"]
-  }
-]

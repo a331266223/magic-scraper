@@ -1,0 +1,2 @@
+# Optional only. CPython 3.12 x64 Windows. Check the separate PyMuPDF license.
+pymupdf==2.0 --hash=sha256:f59f009b1586d56882739189cd3a4f0240efbfae28ebf268a3763ed9a2006270

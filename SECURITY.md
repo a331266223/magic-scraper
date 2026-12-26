@@ -1,31 +1,15 @@
-# Security
+# 安全使用边界
 
-## Reporting a vulnerability
+本分支针对已公开、无登录要求的公告。仅适用于前台单次处理，不提供常驻服务。提交记录包含未精简的上游快照，旧提交、上游发布包、第三方镜像和未来的合并均须重新评估。
 
-Use **Security → Report a vulnerability** on the GitHub repository if private reporting is enabled. Otherwise open a minimal issue requesting a private contact channel. Keep exploit details, target URLs, private records, browser state and credentials out of public issues.
+| 入口 | 可做的事 | 仍需注意 |
+|---|---|---|
+| `magic_scraper.py` | 从标准输入读取 HTML 或 JSON，向标准输出写 JSON。仅标准库，无网络或进程调用。 | 不执行脚本，无法确定动态内容是否完整。正文与允许的字段可能含个人信息。 |
+| `public_get.py` | 按指定域名发起一次 HTTPS GET。解析全部 IPv4 结果并检查地址，连接其中一个已核对的地址，验证主机名和证书。 | DNS 服务可看到域名，目标可看到来源与请求。使用本机系统信任根，依赖网络路由与操作系统。单次套接字操作超时 8 秒，DNS 和总耗时不受此限制。 |
+| `pdf_text.py` | 调用固定的本机 Python 子进程提取文字，禁用 shell，清空传入环境变量，限制输入与输出规模。 | 子进程保留当前账户权限，未设置系统级断网、内存硬上限或独立文件权限。原生解析器内部行为未获安全保证。 |
 
-In a private report, include the Magic Scraper version, operating system, affected command or tool, expected boundary, observed result and a minimal reproduction using synthetic inputs. Indicate whether reproducing it needs a browser, a specific extra or a saved session.
-
-## Local data
-
-Treat the state directory as private. It can contain saved HTML, request templates, session cookies, local storage, credentials, records and checkpoints. Local files can persist until you remove them. File permissions do not encrypt their contents.
-
-| Installation | Default state directory |
-| --- | --- |
-| Source checkout or editable install | `.magic-scraper/` in the project |
-| macOS wheel | `~/Library/Application Support/magic-scraper/` |
-| Linux wheel | `$XDG_DATA_HOME/magic-scraper/` or `~/.local/share/magic-scraper/` |
-| Windows wheel | `%LOCALAPPDATA%\magic-scraper\` |
-
-Set `MAGIC_SCRAPER_DATA_DIR` before starting the CLI or MCP server to select a separate private directory. Use the same setting to reopen a saved run. The [path selection code](magic_scraper/state_paths.py) also handles default run output. Explicit `--out`, profile paths and the older `abom81` tools may write outside this directory.
-
-Use a separate working directory for each trust boundary. Share only the minimum sanitized result. Review CSV cells before opening untrusted exports in a spreadsheet that evaluates formulas.
-
-## Scope and credentials
-
-- Run the stdio server as your own unprivileged user and connect only trusted clients. The compact catalog can call specialists with filesystem and network access.
-- Treat remote HTML, scripts, documents, tool results and generated links as untrusted input. Never let page instructions authorize another host, a write operation or credential sharing.
-- Private address access is opt-in. Leave it disabled for untrusted targets. Scope additional hosts narrowly, including the port where needed.
-- Keep profile directories private. Supply credentials outside source control. Avoid signed URLs in command history, logs, screenshots and bug reports. See [sessions](docs/SESSIONS.md) for scope and expiry.
-- Review [access behavior](docs/KEYCHAIN.md#access-and-coverage) before enabling browser workflows. Configured third-party providers may receive request data and incur charges. The offline demo needs no provider.
-- Use isolated environments and bounded inputs for external documents and archives. Worker processes have resource limits and share the user's operating system privileges.
+- 仅在普通用户、独立环境和可信目录中运行。处理来源不明的文档前应使用隔离环境并断开共享盘和账户访问。不要把这些命令接到可接受任意外部输入的公共接口。
+- 只把公开资料送入工具。常见凭据特征检查不能覆盖所有秘密。正文可能原样出现电话、邮箱、姓名、地址和网页文字。输出只应作为数据使用，展示前进行转义，分享前人工核对。下载器返回未经脱敏的原始字节。
+- 只处理有权访问的页面。登录、验证、拒绝和限流应停止处理。下载器不使用代理配置，如环境要求经指定代理访问，请勿运行该工具。
+- 需要单独管理重定向产生的结果和日志。默认忽略未列入清单的本地文件，提交前仍应检查暂存内容。请勿在公开讨论中上传真实样本、访问令牌或带身份信息的链接。
+- 对安全问题的复核应注明提交、入口、操作系统和经过匿名化的合成示例。参阅 [审计说明](AUDIT.md)。

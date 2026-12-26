@@ -1,9 +1,0 @@
-{
-  "source_dir": "runs/iris/downloads",
-  "include": ["*.csv"],
-  "delimiter": ",",
-  "encoding": "auto",
-  "header": "first_row",
-  "batch_rows": 256,
-  "max_rows_per_run": 1000000
-}

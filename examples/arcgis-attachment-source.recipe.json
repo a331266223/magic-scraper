@@ -1,4 +1,0 @@
-{
-  "url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/DamageAssessment/FeatureServer/0?objectIds=2474005%2C2474023%2C2474039&outFields=objectid&returnGeometry=false",
-  "adapter": "arcgis"
-}

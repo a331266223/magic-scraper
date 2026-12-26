@@ -1,8 +1,0 @@
-{
-  "recipe": {
-    "url": "https://datasets-server.huggingface.co/parquet?dataset=lhoestq/demo1",
-    "adapter": "huggingface_parquet"
-  },
-  "allowed_hosts": ["huggingface.co"],
-  "anonymous_redirect_hosts": ["cas-bridge.xethub.hf.co", "us.aws.cdn.hf.co"]
-}

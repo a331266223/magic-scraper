@@ -1,7 +1,0 @@
-{
-  "source_dir": "runs/workbook-source",
-  "include": ["*"],
-  "sheets": ["*"],
-  "batch_items": 256,
-  "max_cells_per_run": 1000000
-}

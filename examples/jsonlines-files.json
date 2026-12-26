@@ -1,5 +1,0 @@
-{
-  "source_dir": "runs/downloads",
-  "include": ["*.jsonl", "*.ndjson"],
-  "max_rows_per_run": 1000000
-}

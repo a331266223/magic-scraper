@@ -1,8 +1,0 @@
-[
-  {
-    "url": "https://huggingface.co/api/datasets/ylecun/mnist/revision/main?expand=sha",
-    "response_kind": "object",
-    "required_fields": ["/sha"],
-    "expected_types": {"/sha": "string"}
-  }
-]

@@ -1,9 +1,0 @@
-[
-  {
-    "url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/2?f=json&outFields=state_name,pop2000&returnGeometry=false",
-    "response_kind": "object",
-    "required_fields": ["/fields"],
-    "expected_values": {"/name": "States", "/type": "Feature Layer"},
-    "expected_types": {"/fields": "array", "/maxRecordCount": "integer"}
-  }
-]

@@ -1,102 +1,62 @@
-# Magic Scraper
+# Magic Scraper · 公开公告精简版
 
-[![Release](https://img.shields.io/github/v/release/Abomination81/magic-scraper?include_prereleases&color=39ff14&labelColor=000000)](https://github.com/Abomination81/magic-scraper/releases)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-39ff14?labelColor=000000)](https://abomination81.com/magic-scraper/#install)
-[![MIT](https://img.shields.io/badge/license-MIT-39ff14?labelColor=000000)](LICENSE)
+处理已公开的网页正文、结构化公告列表和有文字层的 PDF。默认入口只接受标准输入。下载单个公开页面须单独调用 `public_get.py`，不自动翻页或跟随链接。
 
-**Built by [Abomination81](https://abomination81.com/)** · [X @Abomination81](https://x.com/Abomination81) · [GitHub](https://github.com/Abomination81)
+本分支从 [Magic Scraper 8206d57](https://github.com/Abomination81/magic-scraper/tree/8206d57c63ef3b7e45a15d1e35d990f7049a76a2) 派生，沿用 JSON Pointer、记录数组选择和 PDF 原生正文提取的思路与代码。原版 CLI、MCP、浏览器、会话、外部搜索、模型、验证服务和任务调度均已移除。与原版命令及配置不兼容。
 
-[![Magic Scraper. Turn websites into JSON and CSV. Trace each field.](docs/site/magic-scraper.svg)](https://abomination81.com/magic-scraper/)
+阅读 [安全审计](AUDIT.md) 和 [使用边界](SECURITY.md)。Git 历史仍含上游代码。只使用经过核对的精简版提交，切勿将旧版依赖或运行目录合并进来。
 
-**Magic Scraper is a local Python web scraper that turns web pages, APIs and documents into JSON and CSV.** Run it from your terminal or connect an AI assistant through the Model Context Protocol (MCP).
+## 读取本地资料
 
-Collect a catalog across multiple pages, check which rows are missing prices and pick up where a run stopped. For a product like the mug below, you can trace the price to the exact offer and see why the SKU still starts with two zeros.
+使用受支持且已更新的 CPython 3.12。以下为 Windows PowerShell 示例。通过文件重定向保留原始字节。请核对输出文件名，重定向会覆盖同名文件。
 
-**[Inspect the example](https://abomination81.com/magic-scraper/)** · [Install](#try-it-offline) · [Download v3 alpha](https://github.com/Abomination81/magic-scraper/releases) · [CLI guide](docs/CLI.md) · [MCP setup](#use-mcp) · [Documentation](docs/README.md)
-
-## Try it offline
-
-With **Python 3.11+** and Git installed, run these commands in a terminal. The example reads a [saved product page](examples/fixtures/demo_product.html). It needs no browser, API key, or network access after installation.
-
-```sh
-git clone https://github.com/Abomination81/magic-scraper.git
-cd magic-scraper
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-python -m examples.offline_demo
+```powershell
+$job = Start-Process -FilePath python.exe -ArgumentList '-I','-B','magic_scraper.py','html' -RedirectStandardInput .\notice.html -RedirectStandardOutput .\body.json -WindowStyle Hidden -Wait -PassThru
+$job.ExitCode
 ```
 
-On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` in PowerShell, then run the same two Python commands.
+下方命令适用于 Windows 命令提示符和 POSIX shell。
 
-```text
-Field           Value           Source
-name            Tidepool Mug    open_graph
-sku             00427           visible
-price           18.50           microdata
-price_currency  USD             microdata
-availability    InStock         visible
-
-0 HTTP requests | Record and evidence checksums verified
+```shell
+python -I -B magic_scraper.py html < notice.html > body.json
+python -I -B magic_scraper.py json < listing.json > rows.json
+python -I -B magic_scraper.py json --rows /data/items < listing.json > rows.json
 ```
 
-The SKU keeps its leading zeros. The price and currency come from the same offer. The [example](examples/offline_demo.py) reads the record and its evidence back from disk and checks both files. A checksum confirms the saved data is intact. A merchant reference can independently check the offer.
+- 输入须为 UTF-8，单次最多 2 MiB。输出为 UTF-8 JSON，最多 4 MiB。请先检查退出码和 `state`，再决定是否入库。
+- 网页优先提取 main 和 article，找不到时提取普通文本。忽略脚本、隐藏字段和部分导航。少于 40 个非空白字符时不作为正文。页面识别依赖启发式规则，不能证明文本完整。
+- JSON 可以指定记录数组路径。默认搜索常见列表，结果有歧义时应明确传入 `--rows`。最多 5,000 行，只保留 `FIELDS` 中的公告字段。值以字符串保存，空值不补写。遇到不支持的行会整批拒绝。
+- 退出码 0 表示有正文或记录。退出码 3 包括 `verification_or_login`、`needs_attachment`、`source_error`、`insufficient_text` 和 `empty`。退出码 2 表示输入、大小、隐私检查或参数出错。
 
-## Scrape a listing
+## 单独下载一个公开页面
 
-This example makes live requests to a practice site. It reads up to two pages, checks each row for an author, and publishes a folder containing JSON and CSV under `runs/quotes`.
+仅用于已确认允许读取的公开静态页面。在 `url.txt` 首行写入没有凭据、参数和片段的 HTTPS 地址。以下使用示意域名，须将允许的域名与输入地址逐字匹配。输出仅供解析，避免直接打开不受信任的原始网页。
 
-```sh
-magic-scraper scrape https://quotes.toscrape.com/ \
-  --render off --max-pages 2 \
-  --row '.quote' --field 'quote=.text' --field 'author=.author' \
-  --next-selector 'li.next a' --required author --out runs/quotes
+```shell
+python -I -B public_get.py --allow-host www.example.org < url.txt > response.bin
+python -I -B magic_scraper.py html < response.bin > body.json
 ```
 
-Read `stop`, `coverage` and `warnings` before treating the result as complete. A `page_limit` stop means the chosen budget ended the crawl. Add `--strict` to hold uncertain results for review before export.
+这两条命令使用原生文件重定向。下载失败时退出码为 1，应停止处理。仅支持标准 443 端口、公网 IPv4、简单 ASCII 路径、未压缩且有明确长度的 HTML 或 JSON。上限 2 MiB。没有 Cookie、代理池、重试、重定向和验证处理。不会自动检查站点条款或 robots.txt。不得将路径中的密钥、签名链接或个人标识交给该工具。
 
-Strict holds still apply when you reopen a run. You can inspect held rows in `review_records`. For large exports, the writer streams rows and keeps the CSV column names in memory. See [export formats](docs/KEYCHAIN.md#export-saved-results) for nested fields.
+## 可选 PDF 正文
 
-To inspect the saved rows offline, replace `RUN_ID` with the returned `run_id`.
+仅该工具需要 PyMuPDF。提供的哈希适用于 Windows x64 的 CPython 3.12。在独立环境中安装前请核对 [PyMuPDF 授权](https://pypi.org/project/PyMuPDF/2.0/)，其许可为 AGPL 或商业许可，独立于本仓库的 MIT 许可。仓库不分发安装包。以下命令使用 Windows 命令提示符，在仓库外选择新的环境路径。
 
-```sh
-magic-scraper read RUN_ID --section records --limit 5 --verify-full
+```bat
+python -m venv ..\pdf-env
+..\pdf-env\Scripts\python.exe -I -m pip install --only-binary=:all: --no-deps --require-hashes -r requirements-pdf-win64.txt
+..\pdf-env\Scripts\python.exe -I -B pdf_text.py < notice.pdf > pdf-result.json
 ```
 
-## Choose a workflow
+输入不超过 16 MiB、200 页、100 万字符。子进程限时 25 秒。退出码 0 后仍须检查 `state`，无文字页列在从 1 起算的 `blank_pages`。全部无文字时为 `needs_ocr`，部分页无文字时为 `partial`，其他为 `text`。只提取原生文字，不识别图片或提取嵌入文件。失败时退出码为 1。仅处理可信文档。
 
-| Task | Start here |
-| --- | --- |
-| Read a dynamic page | [Install Chromium](docs/CLI.md#browser-rendering) and use `scrape --render always` |
-| Check the product, variant and price | [Product review](docs/PRODUCTS.md) |
-| Map a site and inspect the APIs it uses | [Discovery](docs/CLI.md#map-a-site-and-discover-apis) |
-| Collect a paginated API or resume a file download | [API collection](docs/COLLECTION.md) · [Files](docs/FILES.md) |
-| Follow links across APIs, documents and downloads | [Resumable acquisition](docs/ACQUISITION.md) |
-| Investigate an incomplete run | [Diagnostics and replay](docs/CLI.md#inspect-a-stopped-run) |
+## 离线测试
 
-## Use MCP
-
-Point a local MCP client at the installed `magic-scraper-mcp` executable. Use its absolute path if the client runs outside your virtual environment. The server communicates over standard input and output.
-
-```json
-{
-  "mcpServers": {
-    "magic-scraper": {
-      "command": "magic-scraper-mcp",
-      "args": ["--compact"]
-    }
-  }
-}
+```shell
+python -I -B test_parser.py
+python -I -B test_public_get.py
+python -I -B test_pdf.py
 ```
 
-The [compact server](docs/KEYCHAIN.md) exposes seven tools. Start with `scrape` for a page or `collect_site` for a collection. Use `find_tools` to inspect specialists on demand. The [full configuration](examples/mcp-v3.json) exposes them directly.
-
-## Data and access
-
-Use sources you have permission to read. A site can return a login prompt, rate limit or different product even with HTTP 200. Magic Scraper reports what it observed within the requested scope. Keep saved pages, profiles and exports private. See [local storage and security](SECURITY.md).
-
-## Development
-
-[Set up the tests](CONTRIBUTING.md) · [Browse examples](examples/) · [Report a security issue](SECURITY.md#reporting-a-vulnerability)
-
-Magic Scraper is available under the [MIT License](LICENSE). Optional dependencies and external datasets have their own terms.
+最后一项在已安装可选依赖的环境中运行。网络测试使用模拟响应，PDF 由测试在内存中创建。测试和工具均不会自行创建任务、安装软件或修改系统设置。

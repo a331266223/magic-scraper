@@ -1,5 +1,0 @@
-[
-  {"kind": "fill", "selector": "input[name=search]", "value": "mechanic"},
-  {"kind": "click", "selector": "button[type=submit]"},
-  {"kind": "wait_for", "selector": "[data-results]"}
-]

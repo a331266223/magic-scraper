@@ -1,6 +1,0 @@
-{
-  "retry_http": true,
-  "retry_statuses": [429, 503],
-  "max_attempts": 3,
-  "max_wait_seconds": 10
-}

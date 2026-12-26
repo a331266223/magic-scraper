@@ -1,8 +1,0 @@
-{
-  "source_dir": "runs/attachment-source",
-  "max_features_per_run": 100,
-  "max_files_per_run": 100,
-  "max_requests": 100,
-  "max_total_bytes": 20000000,
-  "max_seconds": 300
-}

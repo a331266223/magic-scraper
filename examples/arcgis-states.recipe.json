@@ -1,6 +1,0 @@
-{
-  "url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/2?outFields=state_name,pop2000&returnGeometry=false",
-  "adapter": "arcgis",
-  "page_size": 10,
-  "required_fields": ["/attributes/state_name", "/attributes/pop2000"]
-}

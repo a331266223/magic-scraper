@@ -1,7 +1,0 @@
-{
-  "browser": "auto",
-  "max_requests": 1000,
-  "max_seconds": 120,
-  "timeout": 30,
-  "delay": 0.1
-}

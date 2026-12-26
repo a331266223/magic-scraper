@@ -1,6 +1,0 @@
-{
-  "url": "https://example.com/export.csv",
-  "access_profile": "my-session",
-  "profiles_dir": "private-profiles",
-  "max_validation_seconds": 600
-}

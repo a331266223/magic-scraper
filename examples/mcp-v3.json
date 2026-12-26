@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "magic-scraper-v3": {
-      "command": "magic-scraper-mcp",
-      "args": ["--full"]
-    }
-  }
-}

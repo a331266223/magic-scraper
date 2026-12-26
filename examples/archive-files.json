@@ -1,6 +1,0 @@
-{
-  "source_dir": "runs/downloads",
-  "include": ["*.zip"],
-  "members": ["*"],
-  "max_members_per_run": 10000
-}
